@@ -1,1 +1,1 @@
-{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"nazev":"Lurdská jeskyně"},"geometry":{"type":"Point","coordinates":[16.930451,49.542163]}}]}
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"nazev":"Lurdská jeskyně","foto":"data/foto/jeskyne_I.webp"},"geometry":{"type":"Point","coordinates":[16.930451,49.542163]}}]}
