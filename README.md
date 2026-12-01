@@ -8,13 +8,18 @@ https://vmachota.github.io/VYGEO_semestralka/
 nahrány generované soubory pro web, je potřeba se domluvit na další koncepci
 
 ### V:
-kompozice celkova a design
+kompozice celkova
+design
 ### A:
-kompozice celkova a design
+pomoc design
+pomoc kompozice
+URGENT prevod ortomozaiky
 ### S:
-fotky, text, konzultace design
+DONE fotky
+text
+konzultace design
 ### N:
-data příprava
+DONE vektorová data
 
 ## Koncepce:
 #### Obsah mapy:
