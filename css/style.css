@@ -1,21 +1,22 @@
 /* ==========================================================================
    Proměnné – barvy, písmo, rozměry. Pro změnu vzhledu stačí upravit zde.
+   Motiv: starý papír, inkoust a vínová červeň.
    ========================================================================== */
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #f6f7f8;
-  --color-border: #d9dde1;
-  --color-text: #1f2933;
-  --color-text-muted: #5f6b76;
-  --color-accent: #2f5d8a;
-  --color-header-bg: #263441;
-  --color-header-text: #ffffff;
+  --paper: #eee3c8;
+  --paper-light: #f6efdd;
+  --paper-deep: #e0d1ac;
+  --ink: #2e2418;
+  --ink-soft: #6a5842;
+  --rule: #b09564;
+  --accent: #7b2d1f;
+  --walnut: #3a2d20;
 
-  --font-base: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-text: "EB Garamond", Garamond, "Palatino Linotype", Georgia, serif;
+  --font-display: "Cormorant Garamond", "EB Garamond", Garamond, Georgia, serif;
 
-  --header-height: 64px;
-  --toc-width: 300px;
-  --colophon-height: auto;
+  --sidebar-left-w: 380px;
+  --sidebar-right-w: 300px;
 }
 
 /* ==========================================================================
@@ -29,85 +30,151 @@ html, body {
 }
 
 body {
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.app {
   display: flex;
   flex-direction: column;
-  font-family: var(--font-base);
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--color-text);
-  background: var(--color-bg);
+  height: 100%;
 }
 
 .main {
+  position: relative;
   flex: 1 1 auto;
   display: flex;
   min-height: 0;
+  overflow: hidden;
+}
+
+.map-wrap {
   position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .map {
-  flex: 1 1 auto;
-  min-width: 0;
-  background: #e8eaed;
+  position: absolute;
+  inset: 0;
+  background: #d9d2bf;
+  font-family: var(--font-text);
+  font-size: 15px;
 }
 
 /* ==========================================================================
-   Hlavička
+   Sidebary
    ========================================================================== */
-.header {
+.sidebar {
+  position: relative;
   flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: var(--header-height);
-  padding: 8px 20px;
-  background: var(--color-header-bg);
-  color: var(--color-header-text);
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.4), transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgba(120, 90, 40, 0.14), transparent 60%);
 }
 
-.header__title {
+.sidebar--left {
+  --w: var(--sidebar-left-w);
+  width: min(var(--w), 88vw);
+  border-right: 4px double var(--rule);
+}
+
+.sidebar--right {
+  --w: var(--sidebar-right-w);
+  width: min(var(--w), 88vw);
+  border-left: 4px double var(--rule);
+}
+
+.sidebar__inner {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 28px 28px 32px;
+}
+
+/* Sbalení: panel se vysune mimo obrazovku a mapa se roztáhne */
+.sidebar--left.is-collapsed  { margin-left:  calc(-1 * var(--w)); }
+.sidebar--right.is-collapsed { margin-right: calc(-1 * var(--w)); }
+
+/* Animace až po úvodním nastavení (třída přidává main.js) */
+.is-ready .sidebar { transition: margin 0.25s ease, transform 0.25s ease; }
+
+/* ==========================================================================
+   Levý sidebar – nadpis a text
+   ========================================================================== */
+.story__title {
   margin: 0;
-  font-size: 1.35rem;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.story__subtitle {
+  margin: 8px 0 0;
+  padding-bottom: 14px;
+  font-style: italic;
+  color: var(--ink-soft);
+  border-bottom: 4px double var(--rule);
+}
+
+.story__text {
+  margin-top: 18px;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.story__text p { margin: 0 0 0.85em; }
+
+/* Iniciála první věty */
+.story__text > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.06em 0.08em 0 0;
+  font-family: var(--font-display);
+  font-size: 3.6em;
+  font-weight: 700;
+  line-height: 0.8;
+  color: var(--accent);
+}
+
+.story__text h2 {
+  margin: 1.3em 0 0.4em;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
   line-height: 1.2;
-}
-
-.header__subtitle {
-  margin: 2px 0 0;
-  font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.header__toggle {
-  display: none;
-  padding: 6px 12px;
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 4px;
-  cursor: pointer;
+  color: var(--accent);
 }
 
 /* ==========================================================================
-   TOC (obsah / legenda)
+   Pravý sidebar – TOC
    ========================================================================== */
-.toc {
-  flex: 0 0 var(--toc-width);
-  width: var(--toc-width);
-  overflow-y: auto;
-  padding: 8px 0 16px;
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+.toc-heading {
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  border-bottom: 4px double var(--rule);
 }
 
-.toc__group {
-  border-bottom: 1px solid var(--color-border);
-}
+.toc__group { border-bottom: 1px solid var(--rule); }
+.toc__group:last-child { border-bottom: none; }
 
 .toc__group > summary {
-  padding: 10px 16px;
-  font-weight: 600;
+  padding: 10px 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
   cursor: pointer;
   list-style: none;
   user-select: none;
@@ -118,20 +185,20 @@ body {
 .toc__group > summary::before {
   content: "";
   display: inline-block;
-  width: 0.45em;
-  height: 0.45em;
-  margin-right: 0.6em;
-  border-right: 2px solid var(--color-text-muted);
-  border-bottom: 2px solid var(--color-text-muted);
+  width: 0.4em;
+  height: 0.4em;
+  margin-right: 0.65em;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
   transform: rotate(-45deg);
   transition: transform 0.15s;
 }
 
-.toc__group[open] > summary::before { transform: rotate(45deg); }
+.toc__group[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
 
 .toc__list {
   margin: 0;
-  padding: 0 8px 10px;
+  padding: 0 0 10px;
   list-style: none;
 }
 
@@ -139,17 +206,16 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 8px;
-  border-radius: 4px;
+  padding: 4px 6px;
   cursor: pointer;
 }
 
-.toc__item:hover { background: rgba(0, 0, 0, 0.05); }
+.toc__item:hover { background: rgba(123, 45, 31, 0.08); }
 
 .toc__item input {
   flex: 0 0 auto;
   margin: 0;
-  accent-color: var(--color-accent);
+  accent-color: var(--accent);
 }
 
 .toc__symbol {
@@ -159,14 +225,57 @@ body {
 }
 
 .toc__symbol svg { display: block; }
-
 .toc__name { flex: 1 1 auto; }
 
 .toc__count {
   flex: 0 0 auto;
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--ink-soft);
 }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Tlačítka pro sbalení sidebarů (na okrajích mapy)
+   ========================================================================== */
+.edge-toggle {
+  position: absolute;
+  top: 12px;
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-family: var(--font-text);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.edge-toggle:hover { background: var(--paper-deep); }
+
+.edge-toggle--left  { left: 0;  border-left: none;  border-radius: 0 3px 3px 0; }
+.edge-toggle--right { right: 0; border-right: none; border-radius: 3px 0 0 3px; }
+
+/* Šipka: bez rotace míří doleva (výchozí = "<") */
+.edge-toggle__icon {
+  width: 0.5em;
+  height: 0.5em;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.edge-toggle--left[aria-expanded="false"] .edge-toggle__icon  { transform: rotate(-135deg); }
+.edge-toggle--right[aria-expanded="true"]  .edge-toggle__icon { transform: rotate(-135deg); }
 
 /* ==========================================================================
    Symboly na mapě (divIcon)
@@ -178,32 +287,45 @@ body {
 
 .map-symbol svg {
   display: block;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 
 /* ==========================================================================
    Popup
    ========================================================================== */
-.leaflet-popup-content { margin: 12px 14px; }
+.leaflet-popup-content-wrapper {
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  box-shadow: 0 3px 12px rgba(46, 36, 24, 0.35);
+}
+
+.leaflet-popup-tip { background: var(--paper-light); }
+
+.leaflet-container a.leaflet-popup-close-button { color: var(--ink-soft); }
+.leaflet-container a.leaflet-popup-close-button:hover { color: var(--accent); }
+
+.leaflet-popup-content { margin: 12px 14px; font-size: 1rem; }
 
 .popup { width: 100%; }
 
 .popup__title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 650;
-  line-height: 1.25;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .popup__type {
   margin: 2px 0 0;
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--ink-soft);
 }
 
-.popup__photo {
-  margin: 10px 0 0;
-}
+.popup__photo { margin: 10px 0 0; }
 
 .popup__photo img {
   display: block;
@@ -212,8 +334,61 @@ body {
   max-height: 260px;
   min-height: 120px;
   object-fit: cover;
-  background: #e5e7ea;
-  border-radius: 4px;
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+}
+
+.leaflet-tooltip {
+  font-family: var(--font-text);
+  color: var(--ink);
+  background: var(--paper-light);
+  border-color: var(--rule);
+}
+
+/* ==========================================================================
+   Ovládací prvky Leaflet
+   ========================================================================== */
+.leaflet-bar {
+  border: 1px solid var(--rule);
+  box-shadow: none;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  color: var(--ink);
+  border-bottom-color: var(--rule);
+}
+
+.leaflet-bar a { background-color: var(--paper-light); }
+.leaflet-bar a:hover { background-color: var(--paper-deep); }
+
+.leaflet-control-scale-line {
+  font-family: var(--font-text);
+  color: var(--ink);
+  background: rgba(246, 239, 221, 0.85);
+  border-color: var(--ink);
+}
+
+.leaflet-control-attribution {
+  font-family: var(--font-text);
+  color: var(--ink-soft);
+  background: rgba(246, 239, 221, 0.85);
+}
+
+.leaflet-control-attribution a { color: var(--accent); }
+
+.map-error {
+  position: absolute;
+  z-index: 1300;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 80%;
+  padding: 10px 14px;
+  color: #5a1a10;
+  background: #f8e6dc;
+  border: 1px solid var(--accent);
 }
 
 /* ==========================================================================
@@ -223,50 +398,43 @@ body {
   flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  gap: 2px 24px;
   padding: 7px 20px;
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  font-size: 0.85rem;
+  color: #d9ccae;
+  background: var(--walnut);
+  border-top: 3px double var(--rule);
 }
 
 .colophon__item strong {
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--paper-light);
 }
 
 /* ==========================================================================
-   Ovládací prvky Leaflet – drobné doladění
-   ========================================================================== */
-.leaflet-control-scale-line {
-  font-family: var(--font-base);
-}
-
-/* ==========================================================================
-   Úzké obrazovky – TOC jako výsuvný panel
+   Úzké obrazovky – sidebary jako panely přes mapu
    ========================================================================== */
 @media (max-width: 720px) {
-  .header { padding: 8px 12px; }
-  .header__toggle { display: inline-block; }
-
-  .toc {
+  .sidebar {
     position: absolute;
     z-index: 1100;
-    top: 0;
+    top: 52px;
     bottom: 0;
-    left: 0;
-    max-width: 85vw;
-    transform: translateX(-100%);
-    transition: transform 0.2s ease;
-    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
   }
 
-  .toc.is-open { transform: translateX(0); }
+  .sidebar--left  { left: 0; }
+  .sidebar--right { right: 0; }
 
+  .sidebar--left.is-collapsed  { margin-left: 0;  transform: translateX(-100%); }
+  .sidebar--right.is-collapsed { margin-right: 0; transform: translateX(100%); }
+
+  .sidebar__inner { padding: 20px 20px 28px; }
+  .story__title { font-size: 1.9rem; }
   .colophon { padding: 6px 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toc, .toc__group > summary::before { transition: none; }
+  .is-ready .sidebar,
+  .edge-toggle__icon,
+  .toc__group > summary::before { transition: none; }
 }

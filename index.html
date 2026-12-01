@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NÁZEV MAPY</title>
 
+  <!-- Písma (podpora české diakritiky) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+
   <!-- Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -13,22 +19,70 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="app" class="app">
 
-  <header class="header">
-    <button id="toc-toggle" class="header__toggle" type="button"
-            aria-controls="toc" aria-expanded="false">Vrstvy</button>
-    <div class="header__text">
-      <h1 id="map-title" class="header__title">NÁZEV MAPY</h1>
-      <p id="map-subtitle" class="header__subtitle">PODTITUL MAPY</p>
+    <div class="main">
+
+      <!-- Levý sidebar: název mapy + tematický text -->
+      <aside id="sidebar-story" class="sidebar sidebar--left" aria-label="Tematický text">
+        <div class="sidebar__inner">
+          <article class="story">
+            <h1 id="map-title" class="story__title">NÁZEV MAPY</h1>
+            <p id="map-subtitle" class="story__subtitle">PODTITUL MAPY</p>
+
+            <div class="story__text">
+              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+                incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+                exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+
+              <h2>Nadpis oddílu</h2>
+              <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
+                fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa
+                qui officia deserunt mollit anim id est laborum.</p>
+              <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium
+                doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore
+                veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+
+              <h2>Nadpis oddílu</h2>
+              <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed
+                quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque
+                porro quisquam est, qui dolorem ipsum quia dolor sit amet.</p>
+              <p>Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit
+                laboriosam, nisi ut aliquid ex ea commodi consequatur.</p>
+            </div>
+          </article>
+        </div>
+      </aside>
+
+      <!-- Mapa a tlačítka pro skrývání sidebarů -->
+      <div class="map-wrap">
+        <div id="map" class="map" role="application" aria-label="Mapa"></div>
+
+        <button type="button" class="edge-toggle edge-toggle--left"
+                data-sidebar-toggle="sidebar-story" aria-controls="sidebar-story" aria-expanded="true">
+          <span class="edge-toggle__icon" aria-hidden="true"></span>
+          <span class="edge-toggle__label">Text</span>
+        </button>
+
+        <button type="button" class="edge-toggle edge-toggle--right"
+                data-sidebar-toggle="sidebar-toc" aria-controls="sidebar-toc" aria-expanded="true">
+          <span class="edge-toggle__label">Vrstvy</span>
+          <span class="edge-toggle__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Pravý sidebar: obsah mapy (TOC) -->
+      <aside id="sidebar-toc" class="sidebar sidebar--right" aria-label="Obsah mapy">
+        <div class="sidebar__inner">
+          <h2 class="toc-heading">Obsah mapy</h2>
+          <nav id="toc" class="toc"></nav>
+        </div>
+      </aside>
+
     </div>
-  </header>
 
-  <main class="main">
-    <aside id="toc" class="toc" aria-label="Legenda a obsah mapy"></aside>
-    <div id="map" class="map" role="application" aria-label="Mapa"></div>
-  </main>
-
-  <footer id="colophon" class="colophon" aria-label="Tiráž"></footer>
+    <footer id="colophon" class="colophon" aria-label="Tiráž"></footer>
+  </div>
 
   <!-- Leaflet -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"

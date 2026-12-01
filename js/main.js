@@ -21,16 +21,39 @@
     });
   }
 
-  // ---- Výsuvný TOC na mobilu ---------------------------------------------
-  function initTocToggle(map) {
-    const button = document.getElementById('toc-toggle');
-    const toc = document.getElementById('toc');
-    button.addEventListener('click', () => {
-      const open = toc.classList.toggle('is-open');
-      button.setAttribute('aria-expanded', String(open));
-      // Po zavření/otevření panelu se rozměry mapy nemění, invalidace je pro jistotu.
-      map.invalidateSize();
+  // ---- Sidebary (levý text, pravý TOC) -------------------------------------
+  // Na počítači jsou po otevření stránky otevřené oba. Na úzké obrazovce by
+  // zakryly celou mapu, proto tam začínají sbalené a otevírají se přes mapu.
+  function initSidebars(map) {
+    const app = document.getElementById('app');
+    const narrow = window.matchMedia('(max-width: 720px)');
+    const panels = Array.from(document.querySelectorAll('[data-sidebar-toggle]')).map((button) => ({
+      button,
+      sidebar: document.getElementById(button.dataset.sidebarToggle)
+    }));
+
+    function setOpen(panel, open) {
+      panel.sidebar.classList.toggle('is-collapsed', !open);
+      panel.sidebar.inert = !open;
+      panel.button.setAttribute('aria-expanded', String(open));
+    }
+
+    panels.forEach((panel) => {
+      setOpen(panel, !narrow.matches);
+      panel.button.addEventListener('click', () => {
+        const open = panel.sidebar.classList.contains('is-collapsed');
+        if (open && narrow.matches) {
+          panels.forEach((other) => other !== panel && setOpen(other, false));
+        }
+        setOpen(panel, open);
+      });
     });
+
+    // Animace se zapnou až po úvodním nastavení, ať panely při startu "nejezdí".
+    requestAnimationFrame(() => requestAnimationFrame(() => app.classList.add('is-ready')));
+
+    // Mapa se při změně šířky (sbalení/rozbalení sidebaru) přepočítá sama.
+    new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
   }
 
   // ---- Chyba při načítání dat ---------------------------------------------
@@ -38,11 +61,10 @@
     console.error(error);
     const box = document.createElement('div');
     box.setAttribute('role', 'alert');
-    box.style.cssText = 'position:absolute;z-index:1200;top:12px;left:50%;transform:translateX(-50%);' +
-      'max-width:90%;padding:10px 14px;background:#fff3f3;border:1px solid #c92a2a;border-radius:4px;color:#7a1414;';
+    box.className = 'map-error';
     box.textContent = 'Data se nepodařilo načíst. Spusť stránku přes webový server ' +
       '(např. "python -m http.server"), ne přímo ze souboru. Detail: ' + error.message;
-    document.querySelector('.main').append(box);
+    document.querySelector('.map-wrap').append(box);
   }
 
   // ---- Start --------------------------------------------------------------
@@ -53,10 +75,12 @@
       center: CONFIG.map.center,
       zoom: CONFIG.map.zoom,
       minZoom: CONFIG.map.minZoom,
-      maxZoom: CONFIG.map.maxZoom
+      maxZoom: CONFIG.map.maxZoom,
+      zoomControl: false
     });
 
-    // Měřítko (metrické)
+    // Ovládací prvky: přiblížení vpravo dole (nahoře jsou tlačítka sidebarů)
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
     L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
 
     // Podkladové mapy a ortofoto
@@ -65,7 +89,7 @@
     const orto = Basemaps.createOrto();
     if (orto) orto.addTo(map);
 
-    initTocToggle(map);
+    initSidebars(map);
 
     try {
       const layers = await Layers.loadAll(map);
