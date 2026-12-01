@@ -1,99 +1,118 @@
-/* ==========================================================
-   KONFIGURACE MAPY
-   Zde měníte texty, cesty k datům, styly a obsah legendy.
-   Logika mapy je v map.js, ovládací prvky v controls.js.
-   ========================================================== */
-
+/**
+ * config.js
+ * Veškeré nastavení mapy na jednom místě: texty, tiráž, podkladové mapy,
+ * ortofoto a tematické vrstvy se svými znaky.
+ */
 const CONFIG = {
 
-  /* ---------- Texty ---------- */
-  title: "Název mapy",
-  subtitle: "Ukázková webová mapa – placeholder data",
+  // ---- Texty -------------------------------------------------------------
+  title: 'NÁZEV MAPY',
+  subtitle: 'PODTITUL MAPY',
 
-  colophon: {
-    author: "Jméno Příjmení",
-    year: 2026,
-    licenseName: "CC BY 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.cs",
-    dataNote: "Data: placeholder (nahraďte vlastními)"
+  // ---- Tiráž (licence a autorství) ----------------------------------------
+  colophon: [
+    { label: 'Autor',        value: 'AUTOR / ORGANIZACE' },
+    { label: 'Data',         value: 'ZDROJ DAT' },
+    { label: 'Ortofoto',     value: 'ZDROJ ORTOFOTA' },
+    { label: 'Licence',      value: 'LICENCE (např. CC BY 4.0)' },
+    { label: 'Rok vydání',   value: 'ROK' }
+  ],
+
+  // ---- Mapa --------------------------------------------------------------
+  map: {
+    center: [49.5417, 16.9309],
+    zoom: 18,
+    minZoom: 10,
+    maxZoom: 21
   },
 
-  /* ---------- Výchozí pohled (okolí Olomouce) ---------- */
-  view: { center: [49.5938, 17.2509], zoom: 12, minZoom: 5, maxZoom: 19 },
-
-  /* ---------- Podkladové mapy ---------- */
+  // ---- Podkladové mapy (v TOC jako přepínač, vždy je vidět jedna) --------
   basemaps: [
     {
-      name: "OpenStreetMap",
-      url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      id: 'osm',
+      title: 'OpenStreetMap',
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       options: {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> přispěvatelé'
-      },
-      default: true
+        maxNativeZoom: 19,
+        maxZoom: 21,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">přispěvatelé OpenStreetMap</a>'
+      }
     },
     {
-      name: "Letecký snímek (Esri)",
-      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      id: 'esri',
+      title: 'Satelitní snímky (Esri)',
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       options: {
-        maxZoom: 19,
-        attribution: "Tiles &copy; Esri – Source: Esri, Maxar, Earthstar Geographics, GIS User Community"
+        maxNativeZoom: 19,
+        maxZoom: 21,
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, GIS User Community'
       }
     }
   ],
+  defaultBasemap: 'osm',
 
-  /* ---------- Vektorové vrstvy (GeoJSON) ----------
-     popupTitle  = vlastnost použitá jako nadpis popupu
-     popupFields = vlastnosti zobrazené v tabulce {klíč: popisek}
-  ----------------------------------------------------- */
-  vectorLayers: {
-    points: {
-      label: "Body",
-      url: "data/points.geojson",
-      color: "#d6336c",
-      style: { radius: 8, weight: 2, color: "#ffffff", fillColor: "#d6336c", fillOpacity: 1 },
-      popupTitle: "nazev",
-      popupFields: { typ: "Typ", popis: "Popis", rok: "Rok" }
-    },
-    lines: {
-      label: "Linie",
-      url: "data/lines.geojson",
-      color: "#1c7ed6",
-      style: { color: "#1c7ed6", weight: 4, opacity: 0.9 },
-      hoverStyle: { weight: 7 },
-      popupTitle: "nazev",
-      popupFields: { typ: "Typ", delka_km: "Délka (km)", popis: "Popis" }
-    },
-    polygons: {
-      label: "Polygony",
-      url: "data/polygons.geojson",
-      color: "#2f9e44",
-      style: { color: "#2f9e44", weight: 2, fillColor: "#2f9e44", fillOpacity: 0.3 },
-      hoverStyle: { fillOpacity: 0.55 },
-      popupTitle: "nazev",
-      popupFields: { typ: "Typ", plocha_ha: "Plocha (ha)", popis: "Popis" }
+  // ---- Vlastní ortofoto (dlaždice z Orto_tiles.mbtiles) -------------------
+  // Dokud nejsou dlaždice rozbalené, nech enabled: false.
+  orto: {
+    enabled: false,
+    title: 'Ortofoto (NÁZEV SNÍMKU)',
+    url: 'data/tiles/{z}/{x}/{y}.webp',
+    options: {
+      minZoom: 16,
+      maxZoom: 21,
+      maxNativeZoom: 21,
+      // hranice z metadat mbtiles: [[jih, západ], [sever, východ]]
+      bounds: [[49.54052, 16.92899], [49.54298, 16.93266]],
+      attribution: 'Ortofoto: ZDROJ ORTOFOTA'
     }
   },
 
-  /* ---------- Rastrová vrstva ----------
-     Rastr je obrázek (PNG/JPG) umístěný pomocí hranic v WGS84:
-     [[jih, západ], [sever, východ]].
-     Pro velké rastry doporučuji vygenerovat dlaždice (gdal2tiles)
-     a použít L.tileLayer – viz README.
-  ----------------------------------------------------- */
-  raster: {
-    label: "Rastr",
-    url: "data/raster.png",
-    bounds: [[49.560, 17.180], [49.630, 17.330]],
-    opacity: 0.7,
-    legend: {
-      title: "Hodnota rastru",
-      minLabel: "nízká",
-      maxLabel: "vysoká",
-      gradient: "linear-gradient(to right, #440154, #3b528b, #21908d, #5dc863, #fde725)"
+  // ---- Tematické vrstvy ---------------------------------------------------
+  // Pořadí = pořadí vykreslování od spodní vrstvy k horní.
+  // V TOC se zobrazují opačně (horní vrstva nahoře).
+  layers: [
+    {
+      id: 'hrbitov',
+      title: 'Hřbitov',
+      file: 'data/hrbitov.geojson',
+      symbol: { type: 'polygon', fill: '#2f9e44', fillOpacity: 0.3, stroke: '#2b7a3d' }
+    },
+    {
+      id: 'hrobka',
+      title: 'Hrobka',
+      file: 'data/hrobka.geojson',
+      symbol: { type: 'polygon', fill: '#5f3dc4', fillOpacity: 0.65, stroke: '#3b2490' }
+    },
+    {
+      id: 'kostel',
+      title: 'Kostel',
+      file: 'data/kostel.geojson',
+      symbol: { type: 'polygon', fill: '#9c5a2b', fillOpacity: 0.65, stroke: '#6b3a16' }
+    },
+    {
+      id: 'stezka',
+      title: 'Stezka',
+      file: 'data/stezka.geojson',
+      symbol: { type: 'line', color: '#f08c00', weight: 3.5, dashArray: '7 6' }
+    },
+    {
+      id: 'jeskyne',
+      title: 'Jeskyně',
+      file: 'data/jeskyne.geojson',
+      symbol: { type: 'point', shape: 'cave', color: '#0c8599', size: 28 }
+    },
+    {
+      id: 'krize',
+      title: 'Kříže',
+      file: 'data/krize.geojson',
+      symbol: { type: 'point', shape: 'cross', color: '#c92a2a', size: 26 }
+    },
+    {
+      id: 'zastaveni',
+      title: 'Zastavení křížové cesty',
+      file: 'data/zastaveni.geojson',
+      // Římská číslice z názvu ("XIII. zastavení ...") se vypíše do značky.
+      symbol: { type: 'point', shape: 'circle', color: '#1c7ed6', size: 24, labelPattern: /^([IVXLC]+)\./ }
     }
-  },
-
-  /* ---------- Počáteční viditelnost vrstev ---------- */
-  visibleOnLoad: { raster: true, polygons: true, lines: true, points: true }
+  ]
 };
