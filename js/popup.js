@@ -18,18 +18,27 @@ const Popup = (() => {
 
     const root = el('div', 'popup');
     root.append(el('h3', 'popup__title', name));
-    root.append(el('p', 'popup__type', layerCfg.title));
+    // Druh objektu se píše jen tehdy, když doplňuje název (ne když je totéž).
+    if (name !== layerCfg.title) {
+      root.append(el('p', 'popup__type', layerCfg.title));
+    }
 
     const foto = typeof props.foto === 'string' ? props.foto.trim() : '';
     if (foto) {
       const figure = el('figure', 'popup__photo');
+      const zoom = el('button', 'popup__zoom');
+      zoom.type = 'button';
+      zoom.setAttribute('aria-label', `Zvětšit fotografii: ${name}`);
       const img = document.createElement('img');
       img.src = foto;
       img.alt = name;
       img.loading = 'lazy';
       // Chybějící soubor: obrázek v popupu prostě nebude.
       img.addEventListener('error', () => figure.remove());
-      figure.append(img);
+      // Kliknutí na fotku ji otevře ve zvětšeném okně.
+      zoom.addEventListener('click', () => Lightbox.open(foto, name, zoom));
+      zoom.append(img);
+      figure.append(zoom);
       root.append(figure);
     }
     return root;

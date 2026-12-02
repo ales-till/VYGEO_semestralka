@@ -56,6 +56,18 @@
     new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
   }
 
+  // ---- Omezení pohybu a oddálení na zájmové území ---------------------------
+  function limitToTerritory(map, territory) {
+    const limit = territory.pad(CONFIG.map.maxBoundsPadding);
+    map.setMaxBounds(limit);
+
+    // Nejmenší povolené oddálení = takové, při kterém se území s rezervou vejde
+    // do okna. Přepočítá se i při změně velikosti okna.
+    const updateMinZoom = () => map.setMinZoom(map.getBoundsZoom(limit));
+    updateMinZoom();
+    map.on('resize', updateMinZoom);
+  }
+
   // ---- Chyba při načítání dat ---------------------------------------------
   function showError(error) {
     console.error(error);
@@ -76,6 +88,7 @@
       zoom: CONFIG.map.zoom,
       minZoom: CONFIG.map.minZoom,
       maxZoom: CONFIG.map.maxZoom,
+      maxBoundsViscosity: 1.0,   // za hranici povoleného území se nedá odtáhnout
       zoomControl: false
     });
 
@@ -104,9 +117,12 @@
         activeBasemap: CONFIG.defaultBasemap
       });
 
-      // Přiblížení na rozsah všech vrstev
-      const group = L.featureGroup(layers.map((l) => l.layer));
-      map.fitBounds(group.getBounds(), { padding: [30, 30] });
+      // Zájmové území = hranice z vrstvy masky (jinak rozsah všech vrstev)
+      const mask = layers.find((l) => l.cfg.id === CONFIG.map.maskLayerId);
+      const territory = (mask ? mask.layer : L.featureGroup(layers.map((l) => l.layer))).getBounds();
+
+      limitToTerritory(map, territory);
+      map.fitBounds(territory, { padding: [30, 30] });
     } catch (error) {
       showError(error);
     }

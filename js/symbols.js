@@ -66,6 +66,9 @@ const Symbols = (() => {
         lineJoin: 'round'
       };
     }
+    if (symbol.outlineOnly) {
+      return { color: symbol.stroke, weight: symbol.weight || 3, fill: false };
+    }
     return {
       color: symbol.stroke,
       weight: symbol.weight || 2,
@@ -84,6 +87,12 @@ const Symbols = (() => {
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
                 <path d="M2 16C6 4 10 18 18 4" fill="none" stroke="${symbol.color}"
                       stroke-width="2.5" stroke-linecap="round"${dash}/>
+              </svg>`;
+    }
+    if (symbol.outlineOnly) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                <rect x="2" y="3.5" width="16" height="13" rx="2" fill="none"
+                      stroke="${symbol.stroke}" stroke-width="2.2"/>
               </svg>`;
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">

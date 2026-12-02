@@ -6,7 +6,7 @@
 const CONFIG = {
 
   // ---- Texty -------------------------------------------------------------
-  title: 'NÁZEV MAPY',
+  title: 'HRAD STRAŽIŠTĚ',
   subtitle: 'PODTITUL MAPY',
 
   // ---- Tiráž (licence a autorství) ----------------------------------------
@@ -22,8 +22,10 @@ const CONFIG = {
   map: {
     center: [49.5417, 16.9309],
     zoom: 18,
-    minZoom: 10,
-    maxZoom: 21
+    minZoom: 10,            // záloha; za běhu se přepočítá podle zájmového území
+    maxZoom: 21,
+    maskLayerId: 'orez_maska',  // vrstva s hranicí zájmového území (omezuje pohyb a oddálení)
+    maxBoundsPadding: 0.25      // o kolik (podíl rozměru) smí uživatel odjet za hranici území
   },
 
   // ---- Podkladové mapy (v TOC jako přepínač, vždy je vidět jedna) --------
@@ -72,6 +74,13 @@ const CONFIG = {
   // V TOC se zobrazují opačně (horní vrstva nahoře).
   layers: [
     {
+      id: 'orez_maska',
+      title: 'Zájmové území',
+      file: 'data/orez_maska.geojson',
+      // Pouze obvod, výplň je průhledná.
+      symbol: { type: 'polygon', outlineOnly: true, stroke: '#3b2d20', weight: 3 }
+    },
+    {
       id: 'hrbitov',
       title: 'Hřbitov',
       file: 'data/hrbitov.geojson',
@@ -103,7 +112,7 @@ const CONFIG = {
     },
     {
       id: 'krize',
-      title: 'Kříže',
+      title: 'Kříž',
       file: 'data/krize.geojson',
       symbol: { type: 'point', shape: 'cross', color: '#c92a2a', size: 26 }
     },

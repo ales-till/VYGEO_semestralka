@@ -125,6 +125,21 @@ body {
   border-bottom: 4px double var(--rule);
 }
 
+.story__photo {
+  margin: 18px 0 0;
+}
+
+.story__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+
 .story__text {
   margin-top: 18px;
   text-align: justify;
@@ -143,6 +158,21 @@ body {
   line-height: 0.8;
   color: var(--accent);
 }
+
+/* Zdroj textu na konci článku (je v .story__text, proto delší selektor) */
+.story__text .story__source {
+  margin: 1.4em 0 0;
+  padding-top: 0.7em;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: left;
+  hyphens: none;
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule);
+}
+
+.story__source a { color: var(--accent); }
 
 .story__text h2 {
   margin: 1.3em 0 0.4em;
@@ -239,6 +269,17 @@ body {
   outline-offset: 2px;
 }
 
+/* Vybraný objekt na mapě (bod, linie, polygon) nemá mít obdélníkový rámeček */
+.leaflet-container,
+.leaflet-container:focus-visible,
+.leaflet-container .leaflet-interactive,
+.leaflet-container .leaflet-interactive:focus,
+.leaflet-container .leaflet-interactive:focus-visible,
+.leaflet-container .leaflet-marker-icon:focus,
+.leaflet-container .leaflet-marker-icon:focus-visible {
+  outline: none;
+}
+
 /* ==========================================================================
    Tlačítka pro sbalení sidebarů (na okrajích mapy)
    ========================================================================== */
@@ -325,7 +366,43 @@ body {
   color: var(--ink-soft);
 }
 
-.popup__photo { margin: 10px 0 0; }
+.popup__photo {
+  position: relative;
+  margin: 10px 0 0;
+}
+
+/* Fotka v popupu je tlačítko, které ji otevře ve zvětšeném okně */
+.popup__zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.popup__zoom::after {
+  content: "Zvětšit";
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 9px;
+  font-family: var(--font-text);
+  font-size: 0.85rem;
+  color: var(--paper-light);
+  background: rgba(46, 36, 24, 0.75);
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.popup__zoom:hover::after,
+.popup__zoom:focus-visible::after { opacity: 1; }
+
+@media (hover: none) {
+  .popup__zoom::after { opacity: 1; }
+}
 
 .popup__photo img {
   display: block;
@@ -390,6 +467,70 @@ body {
   background: #f8e6dc;
   border: 1px solid var(--accent);
 }
+
+/* ==========================================================================
+   Lightbox (zvětšená fotografie z popupu)
+   ========================================================================== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(30, 22, 14, 0.9);
+  cursor: zoom-out;
+}
+
+.lightbox[hidden] { display: none; }
+
+.lightbox__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.lightbox__img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 110px);
+  object-fit: contain;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-deep);
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox__caption {
+  font-size: 1rem;
+  color: var(--paper-light);
+  text-align: center;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--paper-light);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.lightbox__close:hover { background: rgba(255, 255, 255, 0.12); }
+
+body.lightbox-open { overflow: hidden; }
 
 /* ==========================================================================
    Tiráž
