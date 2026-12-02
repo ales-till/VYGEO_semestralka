@@ -25,7 +25,8 @@ const CONFIG = {
     minZoom: 10,            // záloha; za běhu se přepočítá podle zájmového území
     maxZoom: 21,
     maskLayerId: 'orez_maska',  // vrstva s hranicí zájmového území (omezuje pohyb a oddálení)
-    maxBoundsPadding: 0.25      // o kolik (podíl rozměru) smí uživatel odjet za hranici území
+    maxBoundsPadding: 3.0       // o kolik (násobek rozměru území) smí uživatel odjet za jeho hranici;
+                                // 3.0 = zhruba 3 úrovně oddálení navíc a volný posun do stran
   },
 
   // ---- Podkladové mapy (v TOC jako přepínač, vždy je vidět jedna) --------
