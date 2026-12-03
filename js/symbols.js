@@ -45,7 +45,7 @@ const Symbols = (() => {
   function imageIcon(symbol, feature) {
     const { url, legendUrl, size } = symbol.image;
     const label = labelFor(symbol, feature);
-    const [w, h] = size - 4;
+    const [w, h] = size - 15;
     return L.icon({
       iconUrl: label ? url.replace('{cislo}', label) : legendUrl,
       iconSize: [w, h],
