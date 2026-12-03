@@ -121,8 +121,18 @@ const CONFIG = {
       id: 'zastaveni',
       title: 'Zastavení křížové cesty',
       file: 'data/zastaveni.geojson',
-      // Římská číslice z názvu ("XIII. zastavení ...") se vypíše do značky.
-      symbol: { type: 'point', shape: 'circle', color: '#1c7ed6', size: 24, labelPattern: /^([IVXLC]+)\./ }
+      // Znak kaple s číslem: římská číslice se vezme z názvu ("XIII. zastavení ...")
+      // a podle ní se vybere obrázek data/ikony/kaple_XIII.png.
+      symbol: {
+        type: 'point',
+        image: {
+          url: 'data/ikony/kaple_{cislo}.png',
+          legendUrl: 'data/ikony/kaple.png',   // znak bez čísla (legenda, název bez číslice)
+          size: [28, 51],                      // velikost na mapě v px (obrázky mají 3x rozlišení)
+          legendSize: [13, 24]                 // velikost v legendě v px
+        },
+        labelPattern: /^([IVXLC]+)\./
+      }
     }
   ]
 };

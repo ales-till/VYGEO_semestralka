@@ -41,8 +41,23 @@ const Symbols = (() => {
     return match ? match[1] : '';
   }
 
+  /** Ikona z obrázku (PNG). Zakotvená je ve středu spodní hrany, aby budova stála na bodu. */
+  function imageIcon(symbol, feature) {
+    const { url, legendUrl, size } = symbol.image;
+    const label = labelFor(symbol, feature);
+    const [w, h] = size;
+    return L.icon({
+      iconUrl: label ? url.replace('{cislo}', label) : legendUrl,
+      iconSize: [w, h],
+      iconAnchor: [w / 2, h],
+      popupAnchor: [0, -h],
+      tooltipAnchor: [0, -h]
+    });
+  }
+
   /** Leaflet ikona pro konkrétní bod. */
   function pointIcon(symbol, feature) {
+    if (symbol.image) return imageIcon(symbol, feature);
     const label = labelFor(symbol, feature);
     const size = label ? symbol.size + 6 : symbol.size;
     return L.divIcon({
@@ -79,6 +94,10 @@ const Symbols = (() => {
 
   /** Malý SVG náhled znaku pro TOC. */
   function swatch(symbol) {
+    if (symbol.type === 'point' && symbol.image) {
+      const [w, h] = symbol.image.legendSize;
+      return `<img src="${symbol.image.legendUrl}" width="${w}" height="${h}" alt="">`;
+    }
     if (symbol.type === 'point') {
       return pointSvg(symbol.shape, symbol.color, 20, '');
     }
