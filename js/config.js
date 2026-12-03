@@ -128,8 +128,7 @@ const CONFIG = {
         image: {
           url: 'data/ikony/kaple_{cislo}.png',
           legendUrl: 'data/ikony/kaple.png',   // znak bez čísla (legenda, název bez číslice)
-          size: [28, 51],                      // velikost na mapě v px (obrázky mají 3x rozlišení)
-          legendSize: [13, 24]                 // velikost v legendě v px
+          size: [18, 33]                       // šířka a výška v px; platí pro mapu i legendu
         },
         labelPattern: /^([IVXLC]+)\./
       }

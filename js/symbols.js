@@ -45,7 +45,7 @@ const Symbols = (() => {
   function imageIcon(symbol, feature) {
     const { url, legendUrl, size } = symbol.image;
     const label = labelFor(symbol, feature);
-    const [w, h] = size - 15;
+    const [w, h] = size;
     return L.icon({
       iconUrl: label ? url.replace('{cislo}', label) : legendUrl,
       iconSize: [w, h],
@@ -92,31 +92,36 @@ const Symbols = (() => {
     };
   }
 
-  /** Malý SVG náhled znaku pro TOC. */
+  /**
+   * Náhled znaku pro TOC. Body mají v legendě přesně stejnou velikost jako na mapě,
+   * linie a obrysy stejnou tloušťku a čárkování.
+   */
   function swatch(symbol) {
     if (symbol.type === 'point' && symbol.image) {
-      const [w, h] = symbol.image.legendSize;
+      const [w, h] = symbol.image.size;
       return `<img src="${symbol.image.legendUrl}" width="${w}" height="${h}" alt="">`;
     }
     if (symbol.type === 'point') {
-      return pointSvg(symbol.shape, symbol.color, 20, '');
+      // stejná velikost jako v pointIcon (značka s číslem je o 6 px větší)
+      const size = symbol.labelPattern ? symbol.size + 6 : symbol.size;
+      return pointSvg(symbol.shape, symbol.color, size, '');
     }
     if (symbol.type === 'line') {
-      const dash = symbol.dashArray ? ' stroke-dasharray="4 3"' : '';
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-                <path d="M2 16C6 4 10 18 18 4" fill="none" stroke="${symbol.color}"
-                      stroke-width="2.5" stroke-linecap="round"${dash}/>
+      const dash = symbol.dashArray ? ` stroke-dasharray="${symbol.dashArray}"` : '';
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20" width="30" height="20" aria-hidden="true">
+                <path d="M2 16C9 4 15 18 28 4" fill="none" stroke="${symbol.color}"
+                      stroke-width="${symbol.weight || 3.5}" stroke-linecap="round"${dash}/>
               </svg>`;
     }
     if (symbol.outlineOnly) {
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-                <rect x="2" y="3.5" width="16" height="13" rx="2" fill="none"
-                      stroke="${symbol.stroke}" stroke-width="2.2"/>
+                <rect x="2.5" y="4" width="15" height="12" rx="2" fill="none"
+                      stroke="${symbol.stroke}" stroke-width="${symbol.weight || 3}"/>
               </svg>`;
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
               <rect x="2" y="3.5" width="16" height="13" rx="2" fill="${symbol.fill}"
-                    fill-opacity="${symbol.fillOpacity}" stroke="${symbol.stroke}" stroke-width="1.8"/>
+                    fill-opacity="${symbol.fillOpacity}" stroke="${symbol.stroke}" stroke-width="${symbol.weight || 2}"/>
             </svg>`;
   }
 

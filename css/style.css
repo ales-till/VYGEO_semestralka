@@ -251,7 +251,7 @@ body {
 }
 
 .toc__symbol {
-  flex: 0 0 22px;
+  flex: 0 0 30px;
   display: inline-flex;
   justify-content: center;
 }
