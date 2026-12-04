@@ -2,7 +2,8 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3a2d20">
   <title>HRAD STRAŽIŠTĚ</title>
 
   <!-- Písma (podpora české diakritiky) -->
@@ -25,6 +26,7 @@
 
       <!-- Levý sidebar: název mapy + tematický text -->
       <aside id="sidebar-story" class="sidebar sidebar--left" aria-label="Tematický text">
+        <div class="sheet-handle" aria-hidden="true"><span></span></div>
         <div class="sidebar__inner">
           <article class="story">
             <h1 id="map-title" class="story__title">HRAD STRAŽIŠTĚ</h1>
@@ -50,12 +52,18 @@
                 <a href="https://app.mujdummujhrad.upol.cz/sidla/straziste-hrad" target="_blank" rel="noopener">app.mujdummujhrad.upol.cz/sidla/straziste-hrad</a></p>
             </div>
           </article>
+
+          <!-- Tiráž pro telefon (na větších displejích je dole pod mapou) -->
+          <footer class="colophon colophon--sheet" aria-label="Tiráž"></footer>
         </div>
       </aside>
 
       <!-- Mapa a tlačítka pro skrývání sidebarů -->
       <div class="map-wrap">
         <div id="map" class="map" role="application" aria-label="Mapa"></div>
+
+        <!-- Název mapy na telefonu; klepnutím se otevře text -->
+        <button type="button" id="map-badge" class="map-badge" data-open-tab="sidebar-story"></button>
 
         <button type="button" class="edge-toggle edge-toggle--left"
                 data-sidebar-toggle="sidebar-story" aria-controls="sidebar-story" aria-expanded="true">
@@ -72,6 +80,7 @@
 
       <!-- Pravý sidebar: obsah mapy (TOC) -->
       <aside id="sidebar-toc" class="sidebar sidebar--right" aria-label="Obsah mapy">
+        <div class="sheet-handle" aria-hidden="true"><span></span></div>
         <div class="sidebar__inner">
           <h2 class="toc-heading">Obsah mapy</h2>
           <nav id="toc" class="toc"></nav>
@@ -79,6 +88,14 @@
       </aside>
 
     </div>
+
+    <!-- Spodní lišta: otevírá panely Text / Vrstvy (jen na telefonu) -->
+    <nav id="sheet-tabs" class="sheet-tabs" aria-label="Panely mapy">
+      <button type="button" class="sheet-tabs__btn" data-open-tab="sidebar-story"
+              aria-controls="sidebar-story" aria-expanded="false">Text</button>
+      <button type="button" class="sheet-tabs__btn" data-open-tab="sidebar-toc"
+              aria-controls="sidebar-toc" aria-expanded="false">Vrstvy</button>
+    </nav>
 
     <footer id="colophon" class="colophon" aria-label="Tiráž"></footer>
   </div>
@@ -95,6 +112,7 @@
   <script src="js/popup.js"></script>
   <script src="js/layers.js"></script>
   <script src="js/toc.js"></script>
+  <script src="js/panels.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

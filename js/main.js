@@ -10,50 +10,20 @@
     document.getElementById('map-title').textContent = CONFIG.title;
     document.getElementById('map-subtitle').textContent = CONFIG.subtitle;
 
-    const colophon = document.getElementById('colophon');
-    CONFIG.colophon.forEach((item) => {
-      const span = document.createElement('span');
-      span.className = 'colophon__item';
-      const label = document.createElement('strong');
-      label.textContent = `${item.label}: `;
-      span.append(label, document.createTextNode(item.value));
-      colophon.append(span);
-    });
-  }
+    document.getElementById('map-badge').textContent = CONFIG.title;
 
-  // ---- Sidebary (levý text, pravý TOC) -------------------------------------
-  // Na počítači jsou po otevření stránky otevřené oba. Na úzké obrazovce by
-  // zakryly celou mapu, proto tam začínají sbalené a otevírají se přes mapu.
-  function initSidebars(map) {
-    const app = document.getElementById('app');
-    const narrow = window.matchMedia('(max-width: 720px)');
-    const panels = Array.from(document.querySelectorAll('[data-sidebar-toggle]')).map((button) => ({
-      button,
-      sidebar: document.getElementById(button.dataset.sidebarToggle)
-    }));
-
-    function setOpen(panel, open) {
-      panel.sidebar.classList.toggle('is-collapsed', !open);
-      panel.sidebar.inert = !open;
-      panel.button.setAttribute('aria-expanded', String(open));
-    }
-
-    panels.forEach((panel) => {
-      setOpen(panel, !narrow.matches);
-      panel.button.addEventListener('click', () => {
-        const open = panel.sidebar.classList.contains('is-collapsed');
-        if (open && narrow.matches) {
-          panels.forEach((other) => other !== panel && setOpen(other, false));
-        }
-        setOpen(panel, open);
+    // Tiráž je v dokumentu dvakrát: dole pod mapou (počítač, tablet)
+    // a na konci textového panelu (telefon).
+    document.querySelectorAll('.colophon').forEach((colophon) => {
+      CONFIG.colophon.forEach((item) => {
+        const span = document.createElement('span');
+        span.className = 'colophon__item';
+        const label = document.createElement('strong');
+        label.textContent = `${item.label}: `;
+        span.append(label, document.createTextNode(item.value));
+        colophon.append(span);
       });
     });
-
-    // Animace se zapnou až po úvodním nastavení, ať panely při startu "nejezdí".
-    requestAnimationFrame(() => requestAnimationFrame(() => app.classList.add('is-ready')));
-
-    // Mapa se při změně šířky (sbalení/rozbalení sidebaru) přepočítá sama.
-    new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
   }
 
   // ---- Omezení pohybu a oddálení na zájmové území ---------------------------
@@ -92,7 +62,7 @@
       zoomControl: false
     });
 
-    // Ovládací prvky: přiblížení vpravo dole (nahoře jsou tlačítka sidebarů)
+    // Ovládací prvky: přiblížení vpravo dole (nahoře jsou tlačítka panelů)
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
 
@@ -102,7 +72,7 @@
     const orto = Basemaps.createOrto();
     if (orto && CONFIG.orto.visible) orto.addTo(map);
 
-    initSidebars(map);
+    Panels.init(map);
 
     try {
       const layers = await Layers.loadAll(map);

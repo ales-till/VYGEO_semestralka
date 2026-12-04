@@ -555,25 +555,199 @@ body.lightbox-open { overflow: hidden; }
 }
 
 /* ==========================================================================
-   Úzké obrazovky – sidebary jako panely přes mapu
+   Prvky pouze pro telefon (na větších displejích skryté)
+   ========================================================================== */
+.sheet-handle,
+.sheet-tabs,
+.map-badge,
+.colophon--sheet { display: none; }
+
+/* Dynamická výška okna (na telefonu se mění s adresním řádkem prohlížeče) */
+@supports (height: 100dvh) {
+  .app { height: 100dvh; }
+}
+
+/* ==========================================================================
+   Tablet (721–1024 px): užší boční panely, vrstvy ve startu sbalené (panels.js)
+   ========================================================================== */
+@media (min-width: 721px) and (max-width: 1024px) {
+  :root {
+    --sidebar-left-w: 320px;
+    --sidebar-right-w: 270px;
+  }
+
+  .sidebar__inner { padding: 22px 20px 28px; }
+  .story__title { font-size: 1.9rem; }
+}
+
+/* ==========================================================================
+   Telefon (do 720 px): panely jako spodní vysouvací panel se záložkami
+   Stavy: zavřený / poloviční / velký (data-sheet na #app, nastavuje panels.js)
    ========================================================================== */
 @media (max-width: 720px) {
+  :root { --tabbar-h: 54px; }
+
+  #app {
+    --sheet-frac: 0;
+  }
+  #app[data-sheet="half"] { --sheet-frac: 0.5; }
+  #app[data-sheet="full"] { --sheet-frac: 0.92; }
+
+  /* Tiráž pod mapou je nahrazena tiráží v textovém panelu */
+  #colophon { display: none; }
+  .edge-toggle { display: none; }
+
+  /* --- Panel ------------------------------------------------------------- */
   .sidebar {
     position: absolute;
     z-index: 1100;
-    top: 52px;
+    left: 0;
+    right: 0;
     bottom: 0;
+    width: auto;
+    height: calc(var(--sheet-frac) * 100%);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    border-top: 4px double var(--rule);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -4px 16px rgba(46, 36, 24, 0.28);
+    visibility: visible;
   }
 
-  .sidebar--left  { left: 0; }
-  .sidebar--right { right: 0; }
+  .is-ready .sidebar { transition: height 0.25s ease, visibility 0.25s; }
+  .app.is-dragging .sidebar { transition: none; }
 
-  .sidebar--left.is-collapsed  { margin-left: 0;  transform: translateX(-100%); }
-  .sidebar--right.is-collapsed { margin-right: 0; transform: translateX(100%); }
+  #app[data-sheet="closed"] .sidebar { visibility: hidden; }
 
-  .sidebar__inner { padding: 20px 20px 28px; }
+  /* Zobrazen je vždy jen panel vybrané záložky */
+  #app[data-tab="sidebar-story"] .sidebar--right,
+  #app[data-tab="sidebar-toc"] .sidebar--left { display: none; }
+
+  .sheet-handle {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    padding: 10px 0 6px;
+    cursor: grab;
+    touch-action: none;   /* tah za úchyt nesmí posouvat stránku */
+  }
+
+  .sheet-handle span {
+    width: 44px;
+    height: 5px;
+    background: var(--rule);
+    border-radius: 3px;
+  }
+
+  .sidebar__inner {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    padding: 4px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;   /* posun obsahu panelu neposouvá mapu pod ním */
+  }
+
   .story__title { font-size: 1.9rem; }
-  .colophon { padding: 6px 12px; }
+
+  /* --- Spodní lišta se záložkami ---------------------------------------- */
+  .sheet-tabs {
+    display: flex;
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 1200;
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--walnut);
+    border-top: 3px double var(--rule);
+  }
+
+  .sheet-tabs__btn {
+    flex: 1 1 0;
+    min-height: 44px;
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #d9ccae;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .sheet-tabs__btn[aria-expanded="true"] {
+    color: var(--paper-light);
+    box-shadow: inset 0 3px 0 var(--rule);
+  }
+
+  /* --- Štítek s názvem mapy ---------------------------------------------- */
+  .map-badge {
+    display: block;
+    position: absolute;
+    z-index: 1000;
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+    padding: 6px 12px;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+    color: var(--ink);
+    background: var(--paper-light);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    box-shadow: 0 1px 4px rgba(46, 36, 24, 0.3);
+    cursor: pointer;
+  }
+
+  #app:not([data-sheet="closed"]) .map-badge { display: none; }
+
+  /* --- Tiráž na konci textového panelu ----------------------------------- */
+  .colophon--sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 22px;
+    padding: 12px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    background: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .colophon--sheet .colophon__item strong { color: var(--ink); }
+
+  /* --- Popup ------------------------------------------------------------- */
+  .leaflet-popup-content { width: min(300px, calc(100vw - 80px)) !important; }
+  .popup__photo img { max-height: 170px; }
+}
+
+/* ==========================================================================
+   Dotykové ovládání: větší plochy pro klepnutí
+   ========================================================================== */
+@media (max-width: 720px), (pointer: coarse) {
+  .toc__item {
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+
+  .toc__item input {
+    width: 22px;
+    height: 22px;
+  }
+
+  .toc__group > summary { padding: 14px 0; }
+
+  .edge-toggle { padding: 10px 14px; }
+
+  .leaflet-touch .leaflet-bar a {
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

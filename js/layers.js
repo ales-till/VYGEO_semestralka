@@ -5,6 +5,7 @@
 const Layers = (() => {
 
   const BASE_Z_INDEX = 410; // nad dlaždicemi (200) a pod popupy (700)
+  const HOVER_NONE = window.matchMedia('(hover: none)');
 
   /** Vytvoří L.geoJSON vrstvu z načtených dat podle popisu v configu. */
   function createLayer(map, layerCfg, data, order) {
@@ -22,8 +23,16 @@ const Layers = (() => {
         L.marker(latlng, { icon: Symbols.pointIcon(symbol, feature), pane, keyboard: true }),
       onEachFeature: (feature, lyr) => {
         const name = (feature.properties && feature.properties.nazev) || layerCfg.title;
-        lyr.bindPopup(() => Popup.build(feature, layerCfg), { minWidth: 220, maxWidth: 320 });
-        lyr.bindTooltip(name, { sticky: symbol.type !== 'point', direction: 'top' });
+        lyr.bindPopup(() => Popup.build(feature, layerCfg), {
+          minWidth: 220,
+          maxWidth: 320,
+          autoPanPaddingTopLeft: [10, 56],       // popup se při posunu nezasune pod štítek / tlačítka nahoře
+          autoPanPaddingBottomRight: [10, 10]
+        });
+        // Popisek při najetí myší; na dotykových displejích by překážel popupu.
+        if (!HOVER_NONE.matches) {
+          lyr.bindTooltip(name, { sticky: symbol.type !== 'point', direction: 'top' });
+        }
         lyr.on('popupopen', Popup.refreshOnImageLoad);
       }
     });
