@@ -55,9 +55,11 @@ const CONFIG = {
   defaultBasemap: 'osm',
 
   // ---- Vlastní ortofoto (dlaždice z Orto_tiles.mbtiles) -------------------
-  // Dokud nejsou dlaždice rozbalené, nech enabled: false.
+  // enabled: vrstva existuje a je v legendě (skupina Snímky), kde se dá zapínat a vypínat
+  // visible: po otevření stránky je zapnutá (false = uživatel ji zapne sám v legendě)
   orto: {
-    enabled: false,
+    enabled: true,
+    visible: true,
     title: 'Ortofoto (NÁZEV SNÍMKU)',
     url: 'data/tiles/{z}/{x}/{y}.webp',
     options: {

@@ -100,7 +100,7 @@
     const basemaps = Basemaps.createBasemaps();
     basemaps[CONFIG.defaultBasemap].addTo(map);
     const orto = Basemaps.createOrto();
-    if (orto) orto.addTo(map);
+    if (orto && CONFIG.orto.visible) orto.addTo(map);
 
     initSidebars(map);
 
