@@ -22,7 +22,7 @@ const CONFIG = {
   map: {
     center: [49.5417, 16.9309],
     zoom: 18,
-    minZoom: 6,            // záloha; za běhu se přepočítá podle zájmového území
+    minZoom: 16,            // záloha; za běhu se přepočítá podle zájmového území
     maxZoom: 21,
     maskLayerId: 'orez_maska',  // vrstva s hranicí zájmového území (omezuje pohyb a oddálení)
     maxBoundsPadding: 10.0       // o kolik (násobek rozměru území) smí uživatel odjet za jeho hranici;
