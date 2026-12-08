@@ -11,11 +11,9 @@ const CONFIG = {
 
   // ---- Tiráž (licence a autorství) ----------------------------------------
   colophon: [
-    { label: 'Autor',        value: 'AUTOR / ORGANIZACE' },
-    { label: 'Data',         value: 'ZDROJ DAT' },
-    { label: 'Ortofoto',     value: 'ZDROJ ORTOFOTA' },
-    { label: 'Licence',      value: 'LICENCE (např. CC BY 4.0)' },
-    { label: 'Rok vydání',   value: 'ROK' }
+    { label: 'Autor',        value: 'KGI / VYGEO – Diktatura' },
+    { label: 'Licence',      value: 'BSD 3-Clause License' },
+    { label: 'Rok vydání',   value: '2026' }
   ],
 
   // ---- Mapa --------------------------------------------------------------
