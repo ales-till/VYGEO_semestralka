@@ -7,7 +7,7 @@ const CONFIG = {
 
   // ---- Texty -------------------------------------------------------------
   title: 'HRAD STRAŽIŠTĚ',
-  subtitle: 'PODTITUL MAPY',
+  subtitle: 'a kostel sv. Andělů strážných',
 
   // ---- Tiráž (licence a autorství) ----------------------------------------
   colophon: [
@@ -58,15 +58,14 @@ const CONFIG = {
   orto: {
     enabled: true,
     visible: true,
-    title: 'Ortofoto (NÁZEV SNÍMKU)',
+    title: 'Ortofoto',
     url: 'data/tiles/{z}/{x}/{y}.webp',
     options: {
       minZoom: 16,
       maxZoom: 21,
       maxNativeZoom: 21,
       // hranice z metadat mbtiles: [[jih, západ], [sever, východ]]
-      bounds: [[49.54052, 16.92899], [49.54298, 16.93266]],
-      attribution: 'Ortofoto: ZDROJ ORTOFOTA'
+      bounds: [[49.54052, 16.92899], [49.54298, 16.93266]]
     }
   },
 
