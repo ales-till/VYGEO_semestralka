@@ -63,8 +63,22 @@
     });
 
     // Ovládací prvky: přiblížení vpravo dole (nahoře jsou tlačítka panelů)
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-    L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
+    //
+    // Měřítko je vlevo dole jen tehdy, když je mapa dost široká. Na úzké mapě
+    // (telefon, tablet, počítač s oběma panely) by se kryl s licenčním pásem,
+    // proto je pak vpravo nad ním. Leaflet prvky v jednom rohu skládá nad sebe,
+    // takže se nepřekryjí ani když se licenční pás zalomí na dva řádky.
+    const SCALE_LEFT_MIN_MAP_WIDTH = 520;
+    const scalePosition = () => (map.getSize().x >= SCALE_LEFT_MIN_MAP_WIDTH ? 'bottomleft' : 'bottomright');
+
+    const scale = L.control.scale({ metric: true, imperial: false, position: scalePosition() }).addTo(map);
+    const zoom = L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    map.on('resize', () => {
+      if (scale.options.position === scalePosition()) return;
+      scale.setPosition(scalePosition());
+      zoom.setPosition('bottomright'); // znovu nahoru, aby zůstalo pořadí: přiblížení, měřítko, licence
+    });
 
     // Podkladové mapy a ortofoto
     const basemaps = Basemaps.createBasemaps();
